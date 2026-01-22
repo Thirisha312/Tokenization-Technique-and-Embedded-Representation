@@ -1,0 +1,77 @@
+# ==============================
+# 1) Character-level Tokenization
+# ==============================
+import nltk
+
+text1 = "Pretending to be nice"
+char_tokens = list(text1)
+
+print("========== 1) Character-level Tokenization ==========")
+print("Original Text:", text1)
+print("Character Tokens:", char_tokens)
+print("Total Characters:", len(char_tokens))
+
+
+# ==============================
+# 2) Subword Tokenization (SentencePiece)
+# ==============================
+import sentencepiece as spm
+
+# Create input file
+open("data.txt", "w").write("tokenization is important\nsubword tokenization helps\n")
+
+# Train model
+spm.SentencePieceTrainer.train(
+    input="data.txt",
+    model_prefix="m",
+    vocab_size=30,
+    model_type="bpe"
+)
+
+# Load model and tokenize
+sp = spm.SentencePieceProcessor(model_file="m.model")
+
+print("\n========== 2) Subword Tokenization (SentencePiece BPE) ==========")
+print(sp.encode("subword tokenization helps", out_type=str))
+
+
+# ==============================
+# 3) Word2Vec + Vocabulary Size + Embedding Display
+# ==============================
+from gensim.models import Word2Vec
+
+data = [
+    ["i", "love", "nlp"],
+    ["nlp", "is", "easy"],
+    ["i", "love", "word2vec"]
+]
+
+# Train Word2Vec model
+model = Word2Vec(data, vector_size=20, min_count=1)
+
+print("\n========== 3) Word2Vec + Vocabulary Size ==========")
+print("Vocab size:", len(model.wv.index_to_key))
+
+# Display embedding of a sample word
+sample_word = "nlp"
+print("\nEmbedding for word:", sample_word)
+print(model.wv[sample_word])
+print("Embedding Dimension:", len(model.wv[sample_word]))
+
+
+# ==============================
+# 4) Vocabulary Size using NLTK word_tokenize
+# ==============================
+from nltk.tokenize import word_tokenize
+
+nltk.download("punkt")
+nltk.download("punkt_tab")
+
+text2 = "I love NLP and I love tokenization"
+tokens = word_tokenize(text2.lower())
+vocab = set(tokens)
+
+print("\n========== 4) Vocabulary Size (NLTK word_tokenize) ==========")
+print("Tokens:", tokens)
+print("Vocabulary:", vocab)
+print("Vocabulary Size:", len(vocab))
